@@ -35,4 +35,19 @@ class AssetMinifier
         return $object;
     }
 
+    /**
+     * Saves the file through a temporary one, so that a parallel request or the web server never reads half of it.
+     * @param string $path
+     * @param string $content
+     */
+    public static function saveFile($path, $content)
+    {
+        $temp = $path . '.' . uniqid('', true) . '.tmp';
+
+        if (file_put_contents($temp, $content) === false || !rename($temp, $path)) {
+            @unlink($temp);
+            throw new \RuntimeException("Cannot save $path");
+        }
+    }
+
 }

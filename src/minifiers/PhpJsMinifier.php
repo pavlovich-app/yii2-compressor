@@ -2,8 +2,6 @@
 
 namespace compressor\minifiers;
 
-use compressor\minifiers\JsMinifier;
-
 /**
  * Minifying js using php script.
  * 
@@ -14,19 +12,18 @@ class PhpJsMinifier extends \yii\base\BaseObject implements MinifierInterface
 {
 
     /**
-     *
-     * @var array jShrink lib configuration.
+     * @var array Not used since 2.1, kept so that existing configs still work.
+     * License comments are always preserved.
+     * @deprecated
      */
-    public $options = [
-        'flaggedComments' => true       // Disable YUI style comment preservation.
-    ];
-    
+    public $options = [];
+
     /**
      * @inheritdoc
      */
     public function minify($path)
     {
-        return JsMinifier::minify(file_get_contents($path), $this->options);
+        return JsMinifier::minify(file_get_contents($path));
     }
 
 }

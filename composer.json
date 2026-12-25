@@ -15,11 +15,31 @@
         "packagelist/yuicompressor-bin":"*",
         "packagelist/closurecompiler-bin":"*"
     },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6 || ^10.5 || ^11.5 || ^12.5"
+    },
     "autoload": {
         "psr-4": {
             "compressor\\": "src/"
-        },
-
-        "classmap": ["global/"]
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "compressor\\tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://asset-packagist.org"
+        }
+    ],
+    "config": {
+        "allow-plugins": {
+            "yiisoft/yii2-composer": true
+        }
     }
 }

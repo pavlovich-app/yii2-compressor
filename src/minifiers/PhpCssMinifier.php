@@ -2,8 +2,6 @@
 
 namespace compressor\minifiers;
 
-use CssMin;
-
 /**
  * Minifying css using php script
  * 
@@ -14,38 +12,23 @@ class PhpCssMinifier extends \yii\base\BaseObject implements MinifierInterface
 {
 
     /**
-     * @var array VssMin Filter configuration.
+     * @var array Not used since 2.1, kept so that existing configs still work.
+     * @deprecated
      */
-    public $filters = [
-        'ImportImports' => false,
-        'RemoveComments' => true,
-        'RemoveEmptyRulesets' => true,
-        'RemoveEmptyAtBlocks' => true,
-        'ConvertLevel3AtKeyframes' => false,
-        'ConvertLevel3Properties' => false,
-        'Variables' => true,
-        'RemoveLastDelarationSemiColon' => true
-    ];
+    public $filters = [];
 
     /**
-     * @var array CssMin Plugin configuration.
+     * @var array Not used since 2.1, kept so that existing configs still work.
+     * @deprecated
      */
-    public $plugins = [
-        'Variables' => true,
-        'ConvertFontWeight' => true,
-        'ConvertHslColors' => true,
-        'ConvertRgbColors' => true,
-        'ConvertNamedColors' => true,
-        'CompressColorValues' => true,
-        'CompressExpressionValues' => true,
-    ];
+    public $plugins = [];
 
     /**
      * @inheritdoc
      */
     public function minify($path)
     {
-        return CssMin::minify(file_get_contents($path), $this->filters, $this->plugins);
+        return CssMinifier::minify(file_get_contents($path));
     }
 
 }

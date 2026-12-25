@@ -66,8 +66,8 @@ class Component extends \yii\base\BaseObject
             $this->process();
         });
 
-        if (is_array($this->minifier)) {
-            $this->minifier['createGz'] = $this->createGz;
+        if (!$this->minifier || is_array($this->minifier)) {
+            $this->minifier['createGz'] = isset($this->minifier['createGz']) ? $this->minifier['createGz'] : $this->createGz;
         }
 
         if (!$this->combiner || is_array($this->combiner)) {

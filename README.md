@@ -95,33 +95,9 @@ Usage
 ```php
 'js' => [                                        // Default JS minifier.
     'class' => 'compressor\minifiers\PhpJsMinifier',
-    // default settings, you can override them
-    'options' => [
-       'flaggedComments' => true                // Disable YUI style comment preservation.
-    ]
 ],
 'css' => [                                       // Default CSS minifier.
     'class' => 'compressor\minifiers\PhpCssMinifier',
-    // default settings, you can override them
-    'filters' => [
-        'ImportImports' => false,
-        'RemoveComments' => true,
-        'RemoveEmptyRulesets' => true,
-        'RemoveEmptyAtBlocks' => true,
-        'ConvertLevel3AtKeyframes' => false,
-        'ConvertLevel3Properties' => false,
-        'Variables' => true,
-        'RemoveLastDelarationSemiColon' => true
-    ],
-    'plugins' => [
-        'Variables' => true,
-        'ConvertFontWeight' => true,
-        'ConvertHslColors' => true,
-        'ConvertRgbColors' => true,
-        'ConvertNamedColors' => true,
-        'CompressColorValues' => true,
-        'CompressExpressionValues' => true,
-    ]
 ]
 ```
 
@@ -131,15 +107,31 @@ Usage
 'js' => [
     'class' => 'compressor\minifiers\CliJsMinifier',
     // default settings, you can override them
-    'command' => 'java -jar ' . Yii::getAlias('@vendor/packagist/closurecompiler-bin/bin/compiler.jar') . ' --js {from}',
+    'command' => 'java -jar ' . Yii::getAlias('@vendor/packagelist/closurecompiler-bin/bin/compiler.jar') . ' --js {from}',
 ],
 'css' => [
     'class' => 'compressor\minifiers\CliCssMinifier',
     // default settings, you can override them
-    'command' => 'java -jar ' . Yii::getAlias('@vendor/packagist/yuicompressor-bin/bin/yuicompressor.jar') . ' --type css {from}',
+    'command' => 'java -jar ' . Yii::getAlias('@vendor/packagelist/yuicompressor-bin/bin/yuicompressor.jar') . ' --type css {from}',
 ]
 ```
 
+
+If a file cannot be minified, the original content is served and the error is written to the log
+(category `asset-minifier`).
+
+###Upgrading from 2.0
+
+* The default minifiers support modern CSS (nesting, `@supports`, `@container`, `@layer`, `var()`) and JavaScript.
+* `PhpCssMinifier::$filters`, `PhpCssMinifier::$plugins` and `PhpJsMinifier::$options` are ignored, you can remove them.
+* The class `CssMin` is removed.
+
+###Tests
+
+```
+composer install
+composer test
+```
 
 ###Serving *.js.gz and *.css.gz files instead of *.js or *.css in Nginx:
 

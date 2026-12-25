@@ -154,13 +154,42 @@ class Minifier extends \yii\base\BaseObject
             $filename = preg_replace('/\.(min\.)*' . preg_quote($extension, '/') . '$/i', '.min.' . $extension, $filename);
             $minPath = "{$bundle->basePath}/$filename";
             if ($this->testFile($minPath, $sourcePath)) {
-                file_put_contents($minPath, $this->getMinifierByExtension($extension)->minify($sourcePath));
-
+                AssetMinifier::saveFile($minPath, $this->getMinifiedContent($sourcePath, $extension));
+                $this->createGzFile($minPath);
+            } elseif ($this->createGz && $this->testFile($minPath . '.gz', $minPath)) {
                 $this->createGzFile($minPath);
             }
         }
 
         return $filename;
+    }
+
+    /**
+     * Returns the minified content, or the original one if the file cannot be minified:
+     * an unminified file is better than a page that fails with an error.
+     * @param string $path
+     * @param string $extension
+     * @return string
+     */
+    protected function getMinifiedContent($path, $extension)
+    {
+        $source = file_get_contents($path);
+        $minifier = $this->getMinifierByExtension($extension);
+
+        try {
+            $content = $minifier->minify($path);
+        } catch (\Throwable $e) {
+            Yii::error("Cannot minify $path: " . $e->getMessage(), 'asset-minifier');
+            return $source;
+        }
+
+        if (!is_string($content) || (trim($content) === '' && trim($source) !== '')) {
+            // A file with nothing but comments also ends up here, it is served as is
+            Yii::warning("Minifier returned nothing for $path", 'asset-minifier');
+            return $source;
+        }
+
+        return $content;
     }
 
     /**
@@ -191,7 +220,7 @@ class Minifier extends \yii\base\BaseObject
     protected function createGzFile($path)
     {
         if ($this->createGz) {
-            file_put_contents($path . '.gz', gzencode(file_get_contents($path), 9), LOCK_EX);
+            AssetMinifier::saveFile($path . '.gz', gzencode(file_get_contents($path), 9));
         }
     }
 

@@ -27,7 +27,7 @@ class CliCssMinifier extends CliMinifier
         parent::init();
 
         if (!$this->command) {
-            $this->command = 'java -jar ' . Yii::getAlias('@vendor/packagist/yuicompressor-bin/bin/yuicompressor.jar') . ' --type css {from}';
+            $this->command = 'java -jar ' . Yii::getAlias('@vendor/packagelist/yuicompressor-bin/bin/yuicompressor.jar') . ' --type css {from}';
         }
 
         Yii::info($this->command, 'asset-minifier');

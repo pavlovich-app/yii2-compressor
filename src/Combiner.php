@@ -6,6 +6,7 @@ use Yii;
 use yii\helpers\Url;
 use yii\helpers\FileHelper;
 use yii\web\AssetBundle;
+use compressor\helpers\AssetMinifier;
 
 /**
  * Class for concatenating asset files.
@@ -112,11 +113,11 @@ class Combiner extends \yii\base\BaseObject
                 $this->combineAssetBundles($dep);
             }
 
-            $position = isset($assetBundle->jsOptions['position']) ? $assetBundle->jsOptions['position'] : null;
+            $position = isset($assetBundle->jsOptions['position']) ? $assetBundle->jsOptions['position'] : '';
             $this->getAssetBundles($position);
 
             $this->combineAssetBundle($assetBundle, 'js', $position);
-            $this->combineAssetBundle($assetBundle, 'css', null);
+            $this->combineAssetBundle($assetBundle, 'css', '');
         }
     }
 
@@ -177,7 +178,8 @@ class Combiner extends \yii\base\BaseObject
             foreach ($files as $data) {
                 $content .= "/*** BEGIN FILE: " . basename($data['basePath']) . " ***/\n\n"
                         . file_get_contents($data['basePath'])
-                        . "\n\n/*** END FILE: " . basename($data['basePath']) . " ***/\n\n";
+                        // Without ";" a file that starts with "(" would call the result of the previous one
+                        . "\n;\n/*** END FILE: " . basename($data['basePath']) . " ***/\n\n";
             }
 
             $this->saveFile($this->_assetBundles[$position]->basePath . '/' . $filename, $content);
@@ -215,10 +217,10 @@ class Combiner extends \yii\base\BaseObject
      */
     protected function saveFile($path, $content)
     {
-        file_put_contents($path, $content, LOCK_EX);
+        AssetMinifier::saveFile($path, $content);
 
         if ($this->createGz) {
-            file_put_contents($path . '.gz', gzencode($content, 9), LOCK_EX);
+            AssetMinifier::saveFile($path . '.gz', gzencode($content, 9));
         }
     }
 
@@ -227,7 +229,7 @@ class Combiner extends \yii\base\BaseObject
      * @param string $position Position of asset files.
      * @return AssetBundle
      */
-    protected function getAssetBundles($position = null)
+    protected function getAssetBundles($position = '')
     {
         if (!isset($this->_assetBundles[$position])) {
             $config = [
